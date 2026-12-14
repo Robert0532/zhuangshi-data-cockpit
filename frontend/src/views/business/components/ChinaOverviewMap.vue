@@ -29,6 +29,7 @@
           :d="item.d"
           :fill="item.name === '南海诸岛' ? '#12385a' : provinceFill(item.name)"
           class="province"
+          @click="emit('drill', item.name)"
         >
           <title>{{ item.name }}：{{ provinceValue(item.name) }} 个项目</title>
         </path>
@@ -42,7 +43,7 @@
         <path v-for="(item, index) in flightPaths" :key="item.name" :d="item.path" :style="{ animationDelay: `${index * -0.45}s` }" />
       </g>
 
-      <g v-for="(item, index) in nodes" :key="item.name" class="map-node" :transform="`translate(${item.point[0]} ${item.point[1]})`">
+      <g v-for="(item, index) in nodes" :key="item.name" class="map-node" :transform="`translate(${item.point[0]} ${item.point[1]})`" @click="emit('region', item.name)">
         <circle class="node-ripple" :style="{ animationDelay: `${index * -0.55}s` }" />
         <circle class="node-core" :r="item.value > 25 ? 6 : 4.5" :class="{ major: item.value > 25 }" filter="url(#node-glow)" />
         <text x="11" y="4">{{ item.name }}</text>
@@ -55,7 +56,7 @@
         <text x="12" y="4">总部</text>
       </g>
     </svg>
-    <div class="map-caption"><span class="live-dot"></span> 全国项目运行分布 <small>演示数据</small></div>
+    <div class="map-caption"><span class="live-dot"></span> 全国项目运行分布</div>
     <div class="map-legend"><span><i class="legend-node"></i>项目区域</span><span><i class="legend-line"></i>总部辐射</span></div>
   </div>
 </template>
@@ -63,6 +64,8 @@
 <script setup>
 import { computed } from 'vue'
 import mapProvinces from './china-map-paths.js'
+import { projects } from '../project-ledger-data'
+const emit = defineEmits(['drill', 'region'])
 
 const project = ([longitude, latitude]) => [((longitude - 73) / 62) * 800, ((54 - latitude) / 36) * 560]
 const provinceValues = {
@@ -73,7 +76,10 @@ const provinceValues = {
   海南省: 3, 上海市: 8, 台湾省: 0, 香港特别行政区: 0, 澳门特别行政区: 0, 南海诸岛: 0
 }
 const hotProvinces = new Set(['山东省', '江苏省', '广东省', '浙江省', '四川省', '湖北省', '河南省', '北京市'])
-const provinces = computed(() => mapProvinces.map(item => ({ ...item, value: provinceValues[item.name] || 0 })))
+const shortProvince = name => name.replace(/省|市|壮族自治区|回族自治区|维吾尔自治区|特别行政区/g, '')
+const actualProvinceValues = Object.fromEntries(mapProvinces.map(item => [item.name, projects.filter(project => project.省份 === shortProvince(item.name)).length]))
+Object.assign(provinceValues, actualProvinceValues)
+const provinces = computed(() => mapProvinces.map(item => ({ ...item, value: actualProvinceValues[item.name] || 0 })))
 const labelProvinces = computed(() => provinces.value.filter(item => hotProvinces.has(item.name)))
 const provinceValue = name => provinceValues[name] || 0
 const provinceFill = name => {
@@ -102,7 +108,7 @@ const flightPaths = nodes.map(item => {
 .china-map { position: relative; height: 430px; overflow: hidden; border: 1px solid rgba(76,133,214,.26); border-radius: 12px; background: radial-gradient(ellipse at 49% 56%, rgba(45,112,182,.34), rgba(6,13,26,0) 62%), linear-gradient(180deg, rgba(9,19,38,.72), rgba(5,11,24,.94)); }
 .map-blueprint { position: absolute; inset: 0; opacity: .7; background-image: linear-gradient(rgba(79,157,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(79,157,255,.055) 1px, transparent 1px); background-size: 34px 34px; mask-image: radial-gradient(ellipse at center, #000 35%, transparent 82%); }
 .map-svg { position: relative; z-index: 1; display: block; width: 100%; height: 100%; padding: 14px 8px 20px; overflow: visible; }
-.province { stroke: rgba(150,198,255,.55); stroke-width: .9; vector-effect: non-scaling-stroke; transition: fill .2s, stroke .2s; cursor: pointer; }
+.map-node { cursor: pointer; }.map-node:hover .node-core { stroke: #fff; stroke-width: 2.5; }.province { stroke: rgba(150,198,255,.55); stroke-width: .9; vector-effect: non-scaling-stroke; transition: fill .2s, stroke .2s; cursor: pointer; }
 .province:hover { fill: #2f6bb0; stroke: #bfe3ff; stroke-width: 1.4; }
 .province-labels text { fill: rgba(232,244,255,.9); font-size: 10px; text-anchor: middle; paint-order: stroke; stroke: rgba(5,15,30,.8); stroke-width: 3px; pointer-events: none; }
 .flight-layer path { fill: none; stroke: url(#flight-gradient); stroke-width: 1.2; stroke-dasharray: 5 8; opacity: .72; filter: drop-shadow(0 0 4px rgba(95,196,255,.65)); animation: flight-flow 4s linear infinite; }

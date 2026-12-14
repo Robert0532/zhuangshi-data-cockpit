@@ -4,7 +4,6 @@ const palette = ['#3ba9f5', '#52d2c2', '#8d8bff', '#f3b95f', '#df789b', '#6b8cff
 export const marketConfig = {
   title: '市场经营 · 驾驶舱',
   description: '合同签订 → 履约结算 → 资金回收，全流程透视经营质量。',
-  date: '数据周期：2026年12月',
   metrics: [
     { label: '合同总金额', value: 20.45, unit: '亿元', change: 8.6, note: '较上年同期' },
     { label: '已签订金额', value: 17.51, unit: '亿元', change: 12.4, note: '签订率 85.6%' },
@@ -37,7 +36,6 @@ export const marketConfig = {
 export const commercialConfig = {
   title: '商务采购 · 驾驶舱',
   description: '合同签订 → 供应链履约 → 分类协同，全过程管控采购成本。',
-  date: '数据周期：2026年12月',
   layout: 'three-columns',
   metrics: [
     { label: '签约金额', value: 38.53, unit: '亿元', change: 12.6, note: '较上年同期' },
@@ -77,7 +75,6 @@ export const commercialConfig = {
 export const deliveryConfig = {
   title: '生产履约 · 驾驶舱',
   description: '聚焦危大工程、隐患闭环与项目风险，守牢安全生产和稳定履约底线。',
-  date: '数据周期：2026年12月',
   metricGroups: [
     {
       title: '事故与危大工程', subtitle: '源头防控 · 方案审批',
@@ -153,7 +150,6 @@ export const buildRegionConfig = (region = '全国') => {
   return {
     title: '片区管理 · 驾驶舱',
     description: '以区域为经营单元，透视商机、签约、产值与竣工，推动区域均衡发展。',
-    date: `数据周期：2026年12月 · ${region}`,
     region, regionOptions,
     metricGroups: [
       {
@@ -212,7 +208,6 @@ const trend = (a, b) => ({
 export const designConfig = {
   title: '设计管理 · 驾驶舱',
   description: '设计策划 → 设计检查 → 施工检查 → 竣工验收，全流程质量问题闭环。',
-  date: '数据周期：2026年11月',
   layout: 'design',
   metrics: [
     { label: '检查项目', value: 145, unit: '项', decimals: 0, change: 4, note: '本月新增 4 项' },

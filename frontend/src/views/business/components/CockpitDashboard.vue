@@ -7,8 +7,6 @@
         <p class="intro">{{ description }}</p>
       </div>
       <div class="heading-actions">
-        <span class="demo-badge"><span class="live-dot"></span> 演示数据</span>
-        <span class="date-label">{{ date }}</span>
         <el-select v-if="regionOptions?.length" :model-value="region" class="region-select" placeholder="选择区域" @update:model-value="$emit('update:region', $event)">
           <el-option v-for="item in regionOptions" :key="item" :label="item" :value="item" />
         </el-select>
@@ -21,7 +19,7 @@
       <section v-for="group in metricGroups" :key="group.title" class="metric-group">
         <div class="metric-group-heading"><div><span class="group-mark"></span><h2>{{ group.title }}</h2><p>{{ group.subtitle }}</p></div><span class="count-pill">{{ group.items.length }} 项指标</span></div>
         <div class="metrics-grid" :style="{ '--metric-count': group.items.length }">
-          <article v-for="(item, index) in group.items" :key="item.label" class="glass-card metric-card">
+          <article v-for="(item, index) in group.items" :key="item.label" class="glass-card metric-card drill-trigger" tabindex="0" role="button" :aria-label="`查看${item.label}构成`" @click="openMetricDrill(item)" @keydown.enter="openMetricDrill(item)">
             <div class="metric-top"><span>{{ item.label }}</span><span class="metric-icon" :class="`tone-${index % 4}`"><el-icon><component :is="item.icon || 'TrendCharts'" /></el-icon></span></div>
             <div class="metric-value"><strong>{{ display(item) }}</strong><em>{{ item.unit }}</em></div>
             <div class="metric-foot"><span :class="item.status || (item.change >= 0 ? 'up' : 'down')">{{ item.change >= 0 ? '↗' : '↘' }} {{ Math.abs(item.change) }}%</span><small>{{ item.note }}</small></div>
@@ -30,18 +28,18 @@
       </section>
     </section>
     <section v-else class="metrics-grid" :style="{ '--metric-count': metrics.length }">
-      <article v-for="(item, index) in metrics" :key="item.label" class="glass-card metric-card">
+      <article v-for="(item, index) in metrics" :key="item.label" class="glass-card metric-card drill-trigger" tabindex="0" role="button" :aria-label="`查看${item.label}构成`" @click="openMetricDrill(item)" @keydown.enter="openMetricDrill(item)">
         <div class="metric-top"><span>{{ item.label }}</span><span class="metric-icon" :class="`tone-${index % 4}`"><el-icon><component :is="item.icon || 'TrendCharts'" /></el-icon></span></div>
         <div class="metric-value"><strong>{{ display(item) }}</strong><em>{{ item.unit }}</em></div>
         <div class="metric-foot"><span :class="item.change >= 0 ? 'up' : 'down'">{{ item.change >= 0 ? '↗' : '↘' }} {{ Math.abs(item.change) }}%</span><small>{{ item.note }}</small></div>
       </article>
     </section>
 
-    <section v-if="flow" class="glass-card flow-card">
+    <section v-if="flow" class="glass-card flow-card drill-trigger" tabindex="0" role="button" :aria-label="`查看${flow.title}构成`" @click="openFlowDrill()" @keydown.enter="openFlowDrill()">
       <div class="section-head"><div><h2>{{ flow.title }}</h2><p>{{ flow.subtitle }}</p></div><span class="count-pill">全过程闭环</span></div>
       <div class="flow-steps">
         <template v-for="(item, index) in flow.items" :key="item.name">
-          <article class="flow-step">
+          <article class="flow-step" @click.stop="openFlowDrill(item)">
             <div class="flow-title"><span class="flow-dot" :class="`tone-${index % 4}`"></span><strong>{{ item.name }}</strong><span class="flow-en">{{ item.en }}</span></div>
             <div class="flow-value">{{ item.value }}<small> 项</small></div>
             <p>{{ item.note }}</p>
@@ -52,40 +50,40 @@
     </section>
 
     <section class="chart-grid" :class="`layout-${layout}`">
-      <article v-for="(panel, index) in panels" :key="panel.title" class="glass-card chart-card" :class="panel.span ? `span-${panel.span}` : ''">
+      <article v-for="(panel, index) in panels" :key="panel.title" class="glass-card chart-card drill-trigger" :class="panel.span ? `span-${panel.span}` : ''" tabindex="0" role="button" :aria-label="`查看${panel.title}构成`" @click="openPanelDrill(panel)" @keydown.enter="openPanelDrill(panel)">
         <div class="section-head">
           <div><h2>{{ panel.title }}</h2><p v-if="panel.subtitle">{{ panel.subtitle }}</p></div>
           <div v-if="panel.legend" class="chart-legend">
-            <button v-for="item in panel.legend" :key="item.key" type="button" :class="{ muted: !panel.visible[item.key] }" @click="panel.visible[item.key] = !panel.visible[item.key]"><i :class="item.color"></i>{{ item.label }}</button>
+            <button v-for="item in panel.legend" :key="item.key" type="button" :class="{ muted: !panel.visible[item.key] }" @click.stop="panel.visible[item.key] = !panel.visible[item.key]"><i :class="item.color"></i>{{ item.label }}</button>
           </div>
           <span v-else-if="panel.tag" class="count-pill">{{ panel.tag }}</span>
         </div>
         <template v-if="panel.type === 'combo'">
-          <CockpitCharts v-bind="panel.chart" :visible="panel.visible" />
+          <CockpitCharts v-bind="panel.chart" :visible="panel.visible" @drill="index => openMonthDrill(panel, index)" />
         </template>
         <div v-else-if="panel.type === 'donut'" class="donut-layout" :class="{ centered: panel.center }">
           <div class="donut-wrap" @mousemove="onDonutMove($event, panel)" @mouseleave="donutTooltip = null">
             <svg viewBox="0 0 180 180" role="img" :aria-label="panel.title">
               <circle cx="90" cy="90" r="66" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="25" />
-              <circle v-for="segment in donutSegments(panel.data)" :key="segment.label" cx="90" cy="90" r="66" fill="none" :stroke="segment.color" stroke-width="25" :stroke-dasharray="`${segment.length} ${414.69 - segment.length}`" :stroke-dashoffset="-segment.offset" transform="rotate(-90 90 90)" class="donut-segment" />
+              <circle v-for="segment in donutSegments(panel.data)" :key="segment.label" cx="90" cy="90" r="66" fill="none" :stroke="segment.color" stroke-width="25" :stroke-dasharray="`${segment.length} ${414.69 - segment.length}`" :stroke-dashoffset="-segment.offset" transform="rotate(-90 90 90)" class="donut-segment" @click.stop="openItemDrill(panel, segment)" />
             </svg>
             <div class="donut-center"><strong>{{ panel.center || total(panel.data).toLocaleString() }}</strong><span>{{ panel.centerLabel || '合计' }}</span></div>
             <div v-if="donutTooltip" class="donut-tooltip">{{ donutTooltip }}</div>
           </div>
           <div class="donut-legend">
-            <div v-for="item in panel.data" :key="item.label"><span><i :style="{ background: item.color }"></i>{{ item.label }}</span><strong>{{ item.value.toLocaleString() }}<small>{{ item.unit || '' }}</small></strong></div>
+            <div v-for="item in panel.data" :key="item.label" @click.stop="openItemDrill(panel, item)"><span><i :style="{ background: item.color }"></i>{{ item.label }}</span><strong>{{ item.value.toLocaleString() }}<small>{{ item.unit || '' }}</small></strong></div>
           </div>
         </div>
         <div v-else-if="panel.type === 'bars'" class="bar-list">
-          <div v-for="(item, i) in panel.data" :key="item.label" class="bar-row" :style="{ '--bar-color': colors[i % colors.length] }">
+          <div v-for="(item, i) in panel.data" :key="item.label" class="bar-row" :style="{ '--bar-color': colors[i % colors.length] }" @click.stop="openItemDrill(panel, item)">
             <span class="bar-label">{{ item.label }}</span><div class="bar-track"><span :style="{ width: `${(item.value / maxValue(panel.data)) * 100}%` }"></span></div><strong>{{ item.value.toLocaleString() }}<small>{{ item.unit || '' }}</small></strong>
           </div>
         </div>
         <div v-else-if="panel.type === 'columns'" class="column-list">
-          <div v-for="item in panel.data" :key="item.label" class="column-item"><strong>{{ item.value }}</strong><div class="column-track"><span :style="{ height: `${(item.value / maxValue(panel.data)) * 100}%` }"></span></div><small>{{ item.label }}</small></div>
+          <div v-for="item in panel.data" :key="item.label" class="column-item" @click.stop="openItemDrill(panel, item)"><strong>{{ item.value }}</strong><div class="column-track"><span :style="{ height: `${(item.value / maxValue(panel.data)) * 100}%` }"></span></div><small>{{ item.label }}</small></div>
         </div>
         <div v-else-if="panel.type === 'rank'" class="rank-list">
-          <div v-for="(item, i) in rankItems(panel.data)" :key="item.label" class="rank-row">
+          <div v-for="(item, i) in rankItems(panel.data)" :key="item.label" class="rank-row" @click.stop="openItemDrill(panel, item)">
             <span class="rank-index" :class="{ hot: i < 3 }">{{ String(i + 1).padStart(2, '0') }}</span><span class="rank-name" :title="item.label">{{ item.label }}</span>
             <div class="rank-track"><span :style="{ width: `${(item.value / maxValue(panel.data)) * 100}%` }"></span></div><strong>{{ item.value.toFixed(2) }}<small> {{ panel.unit || '亿元' }}</small></strong>
           </div>
@@ -97,21 +95,25 @@
               <line v-for="y in [20, 55, 90, 125]" :key="y" x1="28" x2="350" :y1="y" :y2="y" stroke="rgba(133,180,227,.12)" stroke-dasharray="3 5" />
               <path :d="sparkPath(series.values, sparkMax(item.series))" fill="none" :stroke="series.color" stroke-width="2" stroke-linejoin="round" />
               <text v-for="(label, i) in item.labels" :key="label" :x="28 + i * (322 / (item.labels.length - 1))" y="145" text-anchor="middle" class="axis">{{ label }}</text>
+              <rect v-for="(label, i) in item.labels" :key="`hit-${label}`" :x="28 + i * (322 / (item.labels.length - 1)) - 14" y="18" width="28" height="112" fill="transparent" class="line-hit" @click.stop="openMonthDrill(panel, i)" />
             </svg>
           </div>
         </div>
       </article>
     </section>
-    <footer class="footer-note">中建装饰公司智慧驾驶舱系统 <span>·</span> 当前页面为演示数据，仅用于页面展示</footer>
+    <DataDrillPanel :entry="currentDrill" :stack="drillStack" @close="closeDrill" @back="backDrill" @drill="drillInto" @project="openProjectDrill" />
+    <footer class="footer-note">中建装饰公司智慧驾驶舱系统</footer>
   </section>
 </template>
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CockpitCharts from './CockpitCharts.vue'
+import DataDrillPanel from './DataDrillPanel.vue'
+import { createCockpitFlowDrill, createCockpitItemDrill, createCockpitMetricDrill, createCockpitMonthDrill, createCockpitPanelDrill, createCockpitPartDrill } from '../cockpit-drill'
 
 const props = defineProps({
-  title: String, description: String, date: { type: String, default: '数据周期：2026年' },
+  title: String, description: String,
   metrics: { type: Array, default: () => [] }, metricGroups: { type: Array, default: null }, panels: { type: Array, required: true },
   flow: Object, layout: { type: String, default: 'standard' },
   region: { type: String, default: '全国' }, regionOptions: { type: Array, default: null }
@@ -121,6 +123,9 @@ const router = useRouter()
 const root = ref(null)
 const isFullscreen = ref(false)
 const donutTooltip = ref(null)
+const drillStack = ref([])
+const currentDrill = computed(() => drillStack.value.at(-1) || null)
+const drillContext = computed(() => ({ domain: route.meta.moduleTitle || props.title, region: props.region }))
 const colors = ['#37a8ff', '#52d2c2', '#8d8bff', '#f3b95f', '#4d8ae6', '#df789b']
 const progress = ref(0)
 let frame
@@ -165,6 +170,26 @@ const onDonutMove = (event, panel) => {
 const rankItems = (data) => [...data].sort((a, b) => b.value - a.value)
 const sparkMax = (series) => Math.max(...series.flatMap(item => item.values), 1)
 const sparkPath = (values, max = Math.max(...values, 1)) => values.map((value, i) => `${i ? 'L' : 'M'}${28 + i * (322 / (values.length - 1))},${125 - (value / max) * 105}`).join(' ')
+const openDrill = entry => { drillStack.value = [entry] }
+const closeDrill = () => { drillStack.value = [] }
+const backDrill = () => { if (drillStack.value.length > 1) drillStack.value.pop() }
+const openMetricDrill = metric => openDrill(createCockpitMetricDrill(metric, drillContext.value))
+const openPanelDrill = panel => openDrill(createCockpitPanelDrill(panel, drillContext.value))
+const openItemDrill = (panel, item) => openDrill(createCockpitItemDrill(panel, item, drillContext.value))
+const openMonthDrill = (panel, index) => openDrill(createCockpitMonthDrill(panel, index, drillContext.value))
+const openFlowDrill = item => {
+  if (!props.flow) return
+  if (item) { openDrill(createCockpitFlowDrill(props.flow, item, drillContext.value)); return }
+  const breakdown = props.flow.items.map(step => ({ ...createCockpitFlowDrill(props.flow, step, drillContext.value), label: step.name }))
+  openDrill({ title: props.flow.title, value: breakdown.reduce((sum, entry) => sum + Number(entry.value || 0), 0), displayValue: breakdown.reduce((sum, entry) => sum + Number(entry.value || 0), 0).toLocaleString(), unit: '项', description: props.flow.subtitle, formula: '四环节总量 = 各环节业务数量之和', note: '点击环节查看明细', rows: [], breakdown, breakdownTotal: breakdown.reduce((sum, entry) => sum + Number(entry.value || 0), 0) })
+}
+const drillInto = part => drillStack.value.push(createCockpitPartDrill(part, drillContext.value))
+const openProjectDrill = async row => {
+  if (!row.project) return
+  if (document.fullscreenElement) { try { await document.exitFullscreen() } catch { /* 忽略退出全屏异常 */ } }
+  await router.push({ path: '/project-ledger', query: { keyword: row.project.项目名称, project: row.project.项目名称 } })
+}
+const onDrillKeydown = event => { if (event.key === 'Escape' && drillStack.value.length) closeDrill() }
 const syncFullscreen = () => { isFullscreen.value = Boolean(document.fullscreenElement) }
 const toggleFullscreen = async () => {
   try {
@@ -180,11 +205,12 @@ const backToLeader = async () => {
 }
 onMounted(() => {
   document.addEventListener('fullscreenchange', syncFullscreen)
+  document.addEventListener('keydown', onDrillKeydown)
   syncFullscreen()
   animate()
 })
 watch(() => props.region, animate)
-onBeforeUnmount(() => { document.removeEventListener('fullscreenchange', syncFullscreen); cancelAnimationFrame(frame) })
+onBeforeUnmount(() => { document.removeEventListener('fullscreenchange', syncFullscreen); document.removeEventListener('keydown', onDrillKeydown); cancelAnimationFrame(frame) })
 </script>
 <style scoped>
 .cockpit { --line: rgba(136,186,237,.16); color: #edf5ff; }
@@ -194,8 +220,7 @@ onBeforeUnmount(() => { document.removeEventListener('fullscreenchange', syncFul
 h1 { margin: 14px 0 10px; color: #eff7ff; font-size: 26px; font-weight: 600; }
 .intro { margin: 0 0 28px; color: #8da8c6; font-size: 13px; }
 .heading-actions { display: flex; align-items: center; gap: 10px; padding-bottom: 28px; white-space: nowrap; }
-.demo-badge, .date-label, .fullscreen-button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid rgba(99,170,235,.18); border-radius: 9px; color: #9fc5e7; background: rgba(43,134,214,.09); font-size: 11px; }
-.demo-badge { border-color: rgba(89,204,165,.18); color: #95d9c3; background: rgba(52,183,134,.08); }
+.fullscreen-button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid rgba(99,170,235,.18); border-radius: 9px; color: #9fc5e7; background: rgba(43,134,214,.09); font-size: 11px; }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #55d4a2; box-shadow: 0 0 8px rgba(85,212,162,.62); }
 .region-select { width: 112px; }.region-select :deep(.el-select__wrapper) { min-height: 33px; border-color: rgba(99,170,235,.18); border-radius: 9px; background: rgba(43,134,214,.09); box-shadow: none; }.region-select :deep(.el-select__selected-item), .region-select :deep(.el-select__placeholder) { color: #a9c8e6; font-size: 11px; }.region-select :deep(.el-select__caret) { color: #7da5c9; }
 .fullscreen-button { cursor: pointer; transition: .18s; }.fullscreen-button:hover { border-color: #3c9df4; color: #dff0ff; background: rgba(43,134,214,.2); }.back-to-leader { border-color: rgba(85,212,162,.22); color: #9bddc7; background: rgba(52,183,134,.08); }.back-to-leader:hover { border-color: #55d4a2; color: #d9fff2; background: rgba(52,183,134,.18); }
@@ -203,6 +228,7 @@ h1 { margin: 14px 0 10px; color: #eff7ff; font-size: 26px; font-weight: 600; }
 .metric-groups { display: grid; gap: 14px; margin-bottom: 14px; }.metric-group { padding: 15px 16px 16px; border: 1px solid rgba(136,186,237,.11); border-radius: 15px; background: rgba(8,28,52,.34); }.metric-group-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }.metric-group-heading > div { display: flex; align-items: center; gap: 8px; }.metric-group-heading h2 { margin: 0; color: #dcecff; font-size: 13px; font-weight: 600; }.metric-group-heading p { margin: 0 0 0 5px; color: #708eac; font-size: 10px; }.group-mark { width: 3px; height: 14px; border-radius: 3px; background: linear-gradient(#51b5ff,#3682dc); box-shadow: 0 0 8px rgba(64,161,239,.4); }
 .metrics-grid { display: grid; grid-template-columns: repeat(var(--metric-count), minmax(0, 1fr)); gap: 13px; margin-bottom: 0; }
 .metric-card { min-width: 0; padding: 15px 16px 14px; transition: transform .18s, border-color .18s; }.metric-card:hover { transform: translateY(-2px); border-color: rgba(62,160,247,.42); }
+.drill-trigger { cursor: pointer; }.drill-trigger:focus-visible { outline: 2px solid rgba(80,178,248,.72); outline-offset: 3px; }.flow-step, .bar-row, .column-item, .rank-row, .donut-legend > div { cursor: pointer; }.flow-step:hover, .bar-row:hover, .column-item:hover, .rank-row:hover, .donut-legend > div:hover { filter: brightness(1.12); }.line-hit { cursor: pointer; }
 .metric-top { display: flex; justify-content: space-between; align-items: center; color: #a0b7d0; font-size: 11px; }
 .metric-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; font-size: 14px; }
 .tone-0 { color: #71c2ff; background: rgba(38,144,243,.15); }.tone-1 { color: #6bd8ea; background: rgba(58,192,208,.14); }.tone-2 { color: #aba9ff; background: rgba(135,123,255,.14); }.tone-3 { color: #67d9ad; background: rgba(59,193,135,.14); }

@@ -249,10 +249,11 @@
 
 <script setup>
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { projectLedgerMeta, projects } from './project-ledger-data'
 
 const router = useRouter()
+const route = useRoute()
 const root = ref(null)
 const isFullscreen = ref(false)
 const keyword = ref('')
@@ -390,6 +391,13 @@ const backToLeader = async () => {
 onMounted(() => {
   document.addEventListener('fullscreenchange', syncFullscreen)
   syncFullscreen()
+  const incomingKeyword = String(route.query.keyword || '')
+  const incomingProject = String(route.query.project || '')
+  if (incomingKeyword) keyword.value = incomingKeyword
+  if (incomingProject) {
+    const matched = projects.find(item => item.项目名称 === incomingProject)
+    if (matched) openProject(matched)
+  }
 })
 onBeforeUnmount(() => document.removeEventListener('fullscreenchange', syncFullscreen))
 </script>

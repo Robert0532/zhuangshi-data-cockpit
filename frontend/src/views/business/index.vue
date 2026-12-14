@@ -1,6 +1,7 @@
 <template>
   <MarketCockpit v-if="route.meta.moduleTitle === '市场经营' && route.meta.title === '驾驶舱'" />
   <CommercialCockpit v-else-if="route.meta.moduleTitle === '商务采购' && route.meta.title === '驾驶舱'" />
+  <CommercialProjectLedger v-else-if="route.meta.moduleTitle === '商务采购' && route.meta.title === '数据填报'" />
   <DesignCockpit v-else-if="route.meta.moduleTitle === '设计管理' && route.meta.title === '驾驶舱'" />
   <DeliveryCockpit v-else-if="route.meta.moduleTitle === '生产履约' && route.meta.title === '驾驶舱'" />
   <RegionCockpit v-else-if="route.meta.moduleTitle === '片区管理' && route.meta.title === '驾驶舱'" />
@@ -21,6 +22,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import MarketCockpit from './MarketCockpit.vue'
 import CommercialCockpit from './CommercialCockpit.vue'
+import CommercialProjectLedger from './CommercialProjectLedger.vue'
 import DesignCockpit from './DesignCockpit.vue'
 import DeliveryCockpit from './DeliveryCockpit.vue'
 import RegionCockpit from './RegionCockpit.vue'

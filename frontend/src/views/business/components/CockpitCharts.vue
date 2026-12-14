@@ -18,7 +18,7 @@
       <path v-show="visible.line" :d="areaPath" :fill="`url(#${gradientId})`" />
       <path v-show="visible.line" :d="linePath" fill="none" stroke="#52d2c2" stroke-width="2.5" stroke-linejoin="round" />
       <circle v-for="(value, i) in lineValues" v-show="visible.line" :key="`dot-${i}`" :cx="x(i)" :cy="lineY(value)" r="3.5" fill="#8ce9db" stroke="#123c61" stroke-width="2" />
-      <rect v-for="(_, i) in labels" :key="`hit-${i}`" :x="x(i) - step / 2" y="10" :width="step" height="200" fill="transparent" @mouseenter="hover = i" />
+      <rect v-for="(_, i) in labels" :key="`hit-${i}`" :x="x(i) - step / 2" y="10" :width="step" height="200" fill="transparent" class="chart-hit" @mouseenter="hover = i" @click="$emit('drill', i)" />
       <line v-if="hover !== null" :x1="x(hover)" :x2="x(hover)" y1="10" y2="204" stroke="rgba(102,195,255,.4)" stroke-dasharray="3 3" />
     </svg>
     <div v-if="hover !== null" class="chart-tooltip" :style="{ left: `${Math.min(82, Math.max(8, (x(hover) / chartWidth) * 100))}%` }">
@@ -30,6 +30,7 @@
 </template>
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+const emit = defineEmits(['drill'])
 const props = defineProps({
   labels: { type: Array, required: true }, values: { type: Array, required: true },
   lineValues: { type: Array, required: true }, barLabel: { type: String, default: '签约金额' },
@@ -67,7 +68,7 @@ const areaPath = computed(() => `${linePath.value} L${x(props.lineValues.length 
 .combo-chart { position: relative; width: 100%; max-width: 100%; }
 .combo-chart svg { display: block; width: 100%; height: 230px; }
 .axis { fill: #7894b2; font-size: 10px; }
-.chart-bar { transition: opacity .2s; }
+.chart-bar { transition: opacity .2s; }.chart-hit { cursor: pointer; }
 .chart-tooltip { position: absolute; z-index: 5; top: 12px; display: grid; gap: 6px; min-width: 132px; padding: 10px 12px; border: 1px solid rgba(100,177,240,.3); border-radius: 9px; background: rgba(7,25,47,.96); box-shadow: 0 8px 22px rgba(0,0,0,.3); transform: translateX(-50%); pointer-events: none; }
 .chart-tooltip strong { color: #e6f3ff; font-size: 11px; }
 .chart-tooltip span { display: flex; align-items: center; gap: 6px; color: #a8c0d8; font-size: 10px; white-space: nowrap; }

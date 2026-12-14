@@ -7,12 +7,12 @@
       </div>
       <div v-else class="heading-copy"><div class="module-label">中建装饰公司 · 领导驾驶总仓</div><h1>领导驾驶总仓</h1><p>汇聚经营、履约与风险预警，辅助管理层科学决策。</p></div>
       <div v-if="isFullscreen" class="fullscreen-title"><span class="title-wing"></span><h1>中建装饰公司 · 领导驾驶总仓</h1><span class="title-wing right"></span></div>
-      <div class="heading-actions"><span class="date-label">数据周期：2026年12月</span><button class="fullscreen-button" @click="toggleFullscreen"><el-icon><FullScreen v-if="!isFullscreen" /><Aim v-else /></el-icon>{{ isFullscreen ? '退出全屏' : '全屏' }}</button></div>
+      <div class="heading-actions"><button class="fullscreen-button" @click="toggleFullscreen"><el-icon><FullScreen v-if="!isFullscreen" /><Aim v-else /></el-icon>{{ isFullscreen ? '退出全屏' : '全屏' }}</button></div>
     </header>
 
     <section class="metric-groups" aria-label="领导驾驶总仓核心指标">
       <div v-for="(group, groupIndex) in metricGroups" :key="groupIndex" class="metric-group">
-        <article v-for="(item, itemIndex) in group" :key="item.key" class="glass-card top-metric">
+        <article v-for="(item, itemIndex) in group" :key="item.key" class="glass-card top-metric drill-trigger" tabindex="0" role="button" :aria-label="`查看${item.label}构成`" @click="openMetricDrill(item.key)" @keydown.enter="openMetricDrill(item.key)">
           <div class="metric-head"><span>{{ item.label }}</span><span class="metric-icon" :class="`tone-${(groupIndex + itemIndex) % 5}`"><el-icon><component :is="item.icon" /></el-icon></span></div>
           <div class="metric-number"><strong>{{ formatMetric(item) }}</strong><em>{{ item.unit }}</em></div>
           <div class="metric-note"><span v-if="item.change" :class="item.status">{{ item.change }}</span><small>{{ item.note }}</small></div>
@@ -22,36 +22,37 @@
 
     <section class="leader-main-grid">
       <div class="warning-column">
-        <WarningPanel v-for="panel in warningPanels.slice(0, 2)" :key="panel.id" :panel="panel" :filter="filters[panel.id]" @filter="value => filters[panel.id] = value" />
+        <WarningPanel v-for="panel in warningPanels.slice(0, 2)" :key="panel.id" :panel="panel" :filter="filters[panel.id]" @filter="value => filters[panel.id] = value" @drill="row => openWarningRow(row)" @open="() => openWarningDrill(panel.title)" />
       </div>
       <article class="glass-card map-card">
         <nav class="cockpit-links" aria-label="子驾驶舱导航">
           <button v-for="item in cockpitLinks" :key="item.path" type="button" :class="item.tone" @click="openCockpit(item.path)"><el-icon><component :is="item.icon" /></el-icon><span>{{ item.label }}</span><b>↗</b></button>
         </nav>
-        <ChinaOverviewMap />
+        <ChinaOverviewMap @drill="openProvinceDrill" @region="openRegionDrill" />
       </article>
       <div class="warning-column">
-        <WarningPanel v-for="panel in warningPanels.slice(2)" :key="panel.id" :panel="panel" :filter="filters[panel.id]" @filter="value => filters[panel.id] = value" />
+        <WarningPanel v-for="panel in warningPanels.slice(2)" :key="panel.id" :panel="panel" :filter="filters[panel.id]" @filter="value => filters[panel.id] = value" @drill="row => openWarningRow(row)" @open="() => openWarningDrill(panel.title)" />
       </div>
     </section>
 
     <section class="bottom-charts">
       <article class="glass-card chart-card wide-chart">
-        <div class="section-head"><div><h2>合同签约与付款趋势</h2><p>单位：亿元</p></div><div class="chart-legend"><button :class="{ muted: !trendVisible.bar }" @click="trendVisible.bar = !trendVisible.bar"><i class="blue"></i>签约金额</button><button :class="{ muted: !trendVisible.line }" @click="trendVisible.line = !trendVisible.line"><i class="cyan"></i>付款金额</button></div></div>
-        <CockpitCharts :labels="months" :values="[1.8,2.2,2.0,2.6,2.9,2.7,3.1,3.0,3.4,3.2,3.6,3.8]" :line-values="[1.4,1.6,1.5,1.9,2.1,2.0,2.3,2.2,2.5,2.4,2.7,2.9]" bar-label="签约金额" line-label="付款金额" bar-unit="亿元" line-unit="亿元" :visible="trendVisible" />
+        <div class="section-head"><div role="button" tabindex="0" aria-label="查看合同签约与付款趋势" @click="openTrendDrill(11)" @keydown.enter="openTrendDrill(11)"><h2>合同签约与付款趋势</h2><p>单位：亿元</p></div><div class="chart-legend" @click.stop><button :class="{ muted: !trendVisible.bar }" @click="trendVisible.bar = !trendVisible.bar"><i class="blue"></i>签约金额</button><button :class="{ muted: !trendVisible.line }" @click="trendVisible.line = !trendVisible.line"><i class="cyan"></i>付款金额</button></div></div>
+        <CockpitCharts :labels="months" :values="[1.8,2.2,2.0,2.6,2.9,2.7,3.1,3.0,3.4,3.2,3.6,3.8]" :line-values="[1.4,1.6,1.5,1.9,2.1,2.0,2.3,2.2,2.5,2.4,2.7,2.9]" bar-label="签约金额" line-label="付款金额" bar-unit="亿元" line-unit="亿元" :visible="trendVisible" @drill="openTrendDrill" />
       </article>
-      <article class="glass-card chart-card">
+      <article class="glass-card chart-card drill-trigger" tabindex="0" role="button" aria-label="查看区域预警构成" @click="openRegionDrill('全部区域')" @keydown.enter="openRegionDrill('全部区域')">
         <div class="section-head"><div><h2>区域预警数量</h2><p>按红 / 黄 / 绿等级统计</p></div><span class="count-pill">共 42 项</span></div>
         <div class="stacked-bars">
-          <div v-for="item in regionWarnings" :key="item.label" class="stacked-row"><span>{{ item.label }}</span><div class="stacked-track"><i class="red" :style="{ width: item.red * 3 + '%' }"></i><i class="yellow" :style="{ width: item.yellow * 3 + '%' }"></i><i class="green" :style="{ width: item.green * 3 + '%' }"></i></div><strong>{{ item.red + item.yellow + item.green }}</strong></div>
+          <div v-for="item in regionWarnings" :key="item.label" class="stacked-row" @click.stop="openRegionDrill(item.label)"><span>{{ item.label }}</span><div class="stacked-track" title="点击查看区域明细"><i class="red" :style="{ width: item.red * 3 + '%' }"></i><i class="yellow" :style="{ width: item.yellow * 3 + '%' }"></i><i class="green" :style="{ width: item.green * 3 + '%' }"></i></div><strong>{{ item.red + item.yellow + item.green }}</strong></div>
         </div>
         <div class="level-legend"><span><i class="red"></i>红色预警</span><span><i class="yellow"></i>黄色预警</span><span><i class="green"></i>绿色正常</span></div>
       </article>
-      <article class="glass-card chart-card">
+      <article class="glass-card chart-card drill-trigger" tabindex="0" role="button" aria-label="查看预警类型分布" @click="openWarningDrill('全部预警')" @keydown.enter="openWarningDrill('全部预警')">
         <div class="section-head"><div><h2>预警类型分布</h2><p>四类重点预警事项</p></div><span class="count-pill">共 42 项</span></div>
-        <div class="pie-layout"><div class="pie" :style="{ background: pieBackground }"><div><strong>42</strong><span>预警总数</span></div></div><div class="pie-legend"><div v-for="item in warningTypes" :key="item.label"><span><i :style="{ background: item.color }"></i>{{ item.label }}</span><strong>{{ item.value }}</strong></div></div></div>
+        <div class="pie-layout"><div class="pie" :style="{ background: pieBackground }"><div><strong>42</strong><span>预警总数</span></div></div><div class="pie-legend"><div v-for="item in warningTypes" :key="item.label" @click.stop="openWarningDrill(item.label)"><span><i :style="{ background: item.color }"></i>{{ item.label }}</span><strong>{{ item.value }}</strong></div></div></div>
       </article>
     </section>
+    <DataDrillPanel :entry="currentDrill" :stack="drillStack" @close="closeDrill" @back="backDrill" @drill="drillInto" @project="openProjectDrill" />
     <footer class="footer-note">中建装饰公司智慧驾驶舱系统 <span>·</span> 领导驾驶总仓</footer>
   </section>
 </template>
@@ -61,7 +62,56 @@ import { useRouter } from 'vue-router'
 import ChinaOverviewMap from './components/ChinaOverviewMap.vue'
 import CockpitCharts from './components/CockpitCharts.vue'
 import WarningPanel from './components/WarningPanel.vue'
+import DataDrillPanel from './components/DataDrillPanel.vue'
+import { createMetricDrill, createProvinceDrill, createRegionDrill, createTrendDrill, createWarningTypeDrill, warningProjects } from './leader-drill'
 const router = useRouter()
+const drillStack = ref([])
+const currentDrill = computed(() => drillStack.value.at(-1) || null)
+const openDrill = entry => { drillStack.value = [entry] }
+const closeDrill = () => { drillStack.value = [] }
+const backDrill = () => { if (drillStack.value.length > 1) drillStack.value.pop() }
+const openMetricDrill = key => openDrill(createMetricDrill(key))
+const openProvinceDrill = name => openDrill(createProvinceDrill(name))
+const openWarningDrill = title => openDrill(createWarningTypeDrill(title))
+const openWarningRow = row => {
+  const type = row.meta.split(' · ')[0]
+  const entry = createWarningTypeDrill(type)
+  entry.title = row.name
+  entry.displayValue = row.value
+  entry.unit = ''
+  entry.note = row.meta
+  openDrill(entry)
+}
+const openRegionDrill = region => {
+  if (region === '全部区域') {
+    const entry = createRegionDrill('华北')
+    entry.title = '全国区域预警项目'
+    entry.description = '按国内通用区域展示项目预警分布。'
+    entry.formula = '全国项目 = 华北 + 华东 + 华中 + 华南 + 西部'
+    entry.rows = warningProjects.map(item => ({ name: item.项目名称, meta: `${item.省份} · ${item.状态} · ${item.最高级别}风险`, value: `${item.预警数} 条预警`, project: item }))
+    entry.value = entry.displayValue = warningProjects.length
+    entry.breakdown = ['华北', '华东', '华中', '华南', '西部'].map(label => ({ label, value: warningProjects.filter(item => createRegionDrill(label).rows.some(row => row.project === item)).length, unit: '个', region: label }))
+    entry.breakdownTotal = warningProjects.length
+    openDrill(entry)
+  } else openDrill(createRegionDrill(region))
+}
+const trendSigned = [1.8,2.2,2.0,2.6,2.9,2.7,3.1,3.0,3.4,3.2,3.6,3.8]
+const trendPaid = [1.4,1.6,1.5,1.9,2.1,2.0,2.3,2.2,2.5,2.4,2.7,2.9]
+const openTrendDrill = index => openDrill(createTrendDrill(index, trendSigned[index], trendPaid[index]))
+const drillInto = part => {
+  if (part.region) { drillStack.value.push(createRegionDrill(part.region)); return }
+  if (part.province) { drillStack.value.push(createProvinceDrill(part.province)); return }
+  const parent = currentDrill.value
+  const list = part.projects || []
+  const unit = part.unit || parent?.unit || '个'
+  const entry = { title: part.label, value: part.value, displayValue: part.displayValue ?? part.value, unit, description: part.description || `${parent?.title || ''}中“${part.label}”的明细清单。`, formula: parent?.formula || '按当前筛选口径统计', note: `明细共 ${list.length} 条`, rows: list.map(item => ({ name: item.项目名称, meta: `${item.经理部} · ${item.省份} · ${item.状态} · ${item.最高级别 || '无'}风险`, value: unit === '亿元' ? `${(Number(item.造价 || 0) / 10000).toFixed(2)} 亿元` : `${item.综合进度 ?? '—'}%`, project: item })) }
+  drillStack.value.push(entry)
+}
+const openProjectDrill = async row => {
+  if (!row.project) return
+  if (document.fullscreenElement) { try { await document.exitFullscreen() } catch { /* 忽略退出全屏异常 */ } }
+  await router.push({ path: '/project-ledger', query: { keyword: row.project.项目名称, project: row.project.项目名称 } })
+}
 const root = ref(null)
 const isFullscreen = ref(false)
 const now = ref(new Date())
@@ -173,12 +223,15 @@ onMounted(() => {
   syncFullscreen()
   startMetricCycle()
   clockTimer = setInterval(() => { now.value = new Date() }, 1000)
+  document.addEventListener('keydown', onDrillKeydown)
 })
+const onDrillKeydown = event => { if (event.key === 'Escape' && drillStack.value.length) closeDrill() }
 onBeforeUnmount(() => {
   document.removeEventListener('fullscreenchange', syncFullscreen)
   cancelAnimationFrame(metricFrame)
   clearTimeout(metricRepeatTimer)
   clearInterval(clockTimer)
+  document.removeEventListener('keydown', onDrillKeydown)
 })
 </script>
 <style scoped>
@@ -202,6 +255,7 @@ onBeforeUnmount(() => {
 .top-metric:nth-child(5n + 4) { background: linear-gradient(145deg, rgba(19, 79, 75, .55), rgba(8, 31, 58, .92)); }
 .top-metric:nth-child(5n) { background: linear-gradient(145deg, rgba(93, 67, 34, .43), rgba(8, 31, 58, .92)); }
 .metric-number strong { text-shadow: 0 0 18px rgba(91, 187, 255, .18); }
+.top-metric.drill-trigger { position: relative; cursor: pointer; outline: none; }.top-metric.drill-trigger::after { position: absolute; right: 10px; bottom: 8px; color: #4f86b5; content: '查看构成 ↗'; font-size: 8px; opacity: 0; transition: opacity .18s; }.top-metric.drill-trigger:hover::after,.top-metric.drill-trigger:focus-visible::after { opacity: 1; }.top-metric.drill-trigger:hover { border-color: rgba(83,181,255,.62); }.chart-card.drill-trigger { cursor: pointer; }.stacked-row { cursor: pointer; }.stacked-row:hover > span { color: #dcefff; }.pie-legend > div { cursor: pointer; }.pie-legend > div:hover { color: #dcefff; }.section-head [role="button"] { cursor: pointer; outline: none; }.section-head [role="button"]:hover h2 { color: #7bd5ff; }
 .warning-panel { background-image: linear-gradient(135deg, rgba(30, 89, 132, .12), transparent 62%); }
 .footer-note { padding-top: 17px; color: #587493; text-align: center; font-size: 9px; }.footer-note span { padding: 0 4px; }
 @media (max-width: 1400px) { .leader-main-grid { grid-template-columns: minmax(230px,1fr) minmax(480px,1.7fr); }.warning-column:last-child { grid-column: 1 / -1; grid-template-columns: repeat(2,minmax(0,1fr)); }.bottom-charts { grid-template-columns: 1fr 1fr; }.wide-chart { grid-column: 1 / -1; } }
