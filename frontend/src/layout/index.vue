@@ -120,7 +120,10 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const activeMenu = computed(() => route.path)
-const currentTitle = computed(() => route.meta?.title || '数据总览')
+const currentTitle = computed(() => {
+  const { title, moduleTitle } = route.meta
+  return moduleTitle && moduleTitle !== title ? `${moduleTitle} / ${title}` : (title || '数据总览')
+})
 const avatarText = computed(() => (userStore.user.nickname || userStore.user.username || '中').slice(0, 1))
 
 const onCommand = async (cmd) => {
@@ -141,7 +144,10 @@ const onCommand = async (cmd) => {
 <style scoped>
 .layout { min-height: 100vh; background: transparent; }
 .aside {
-  position: relative;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;

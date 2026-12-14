@@ -30,7 +30,7 @@ export const constantRoutes = [
 ]
 
 /** 把后端菜单（M 目录 / C 菜单）摊平成 Layout 的子路由 */
-export function buildRoutes(menus, parentPath = '') {
+export function buildRoutes(menus, parentPath = '', parentTitle = '') {
   const routes = []
   for (const menu of menus || []) {
     const path = menu.path || ''
@@ -40,10 +40,10 @@ export function buildRoutes(menus, parentPath = '') {
         path: fullPath.replace(/^\//, ''),
         name: `menu-${menu.id}`,
         component: loadView(menu.component),
-        meta: { title: menu.menuName, perms: menu.perms, icon: menu.icon }
+        meta: { title: menu.menuName, moduleTitle: parentTitle || menu.menuName, perms: menu.perms, icon: menu.icon }
       })
     } else if (menu.children && menu.children.length) {
-      routes.push(...buildRoutes(menu.children, fullPath))
+      routes.push(...buildRoutes(menu.children, fullPath, menu.menuName))
     }
   }
   return routes
