@@ -1,4 +1,4 @@
-# 硕果大数据测试服 · 后台管理骨架（Spring Boot + MySQL + Vue3）
+# 中建装饰公司智慧驾驶舱系统（Spring Boot + MySQL + Vue3）
 
 > 仓库：`ZJZS` · 版本：**V1.0 后台初始化**
 
@@ -13,7 +13,7 @@
 | 层 | 选型 |
 |---|---|
 | 后端 | Spring Boot 3.2.5 · MyBatis-Plus 3.5.5 · Hutool(JWT/BCrypt) · AOP |
-| 数据库 | MySQL 8.0.16（本地 `127.0.0.1:3306/rbac_demo`） |
+| 数据库 | MySQL 8.0.16（本地 `127.0.0.1:3306/ZJZS`） |
 | 前端 | Vue 3.4 · Vite 5 · Element Plus 2.7 · Pinia · Vue Router 4 · axios |
 | 鉴权 | 无状态 JWT + HandlerInterceptor（不引 Spring Security，降低排障成本） |
 
@@ -49,7 +49,8 @@ rbac-skeleton/
 │     ├─ directive/perm.js   v-perm 按钮级权限
 │     └─ views/         login / dashboard / system(6 个系统模块) / error
 └─ sql/
-   ├─ init.sql           建表 + 种子数据（可重复执行，纯净基线）
+   ├─ create_database.sql 建立本地 ZJZS 数据库
+   ├─ init.sql           建表 + 种子数据（初始化会重建系统表）
    ├─ database.sql       当前运行库的完整导出（结构 + 数据）
    └─ init_db.py         执行 init.sql 并注入 BCrypt 密码哈希
 ```
@@ -64,8 +65,15 @@ rbac-skeleton/
 python sql/init_db.py
 ```
 
-脚本会：自动 `CREATE DATABASE IF NOT EXISTS rbac_demo`（utf8mb4）→ 读取 `init.sql` → 把 `{{PWD}}` 替换为 `BCrypt("123456")` → 逐条执行 → 回读表行数校验。
-重复执行安全（脚本内先 `DROP TABLE`）。
+脚本会：自动 `CREATE DATABASE IF NOT EXISTS ZJZS`（utf8mb4）→ 读取 `init.sql` → 把 `{{PWD}}` 替换为 BCrypt 哈希 → 建立系统表与管理员基线 → 回读表行数校验。连接参数使用 `DB_HOST`、`DB_PORT`、`DB_USERNAME`、`DB_PASSWORD`、`DB_NAME` 环境变量提供。
+
+PowerShell 启动前设置本机数据库密码：
+
+```powershell
+$env:DB_PASSWORD = "你的本机 MySQL 密码"
+```
+
+> **注意：** `init_db.py` 会删除并重建 ZJZS 中的系统表。只在新建或确认可重置的数据库中运行；不会删除数据库本身。
 
 也可以直接用仓库里的现成导出恢复（结构与数据同 `init.sql` 基线一致）：
 
@@ -85,8 +93,8 @@ mvn spring-boot:run
 数据库连接在 `backend/src/main/resources/application.yml`，当前指向本地：
 
 ```
-jdbc:mysql://127.0.0.1:3306/rbac_demo
-user=root  password=123456
+jdbc:mysql://127.0.0.1:3306/ZJZS
+user=root，密码通过 `DB_PASSWORD` 环境变量提供
 ```
 
 ### 3.2.1 一键启停（推荐）

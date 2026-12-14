@@ -1,4 +1,4 @@
--- 硕果大数据测试服 · RBAC 基线初始化脚本
+-- 中建装饰公司智慧驾驶舱系统 · RBAC 基线初始化脚本
 -- 密码占位符 {{PWD}} 由 init_db.py 替换为 BCrypt("123456") 的哈希
 -- 基线原则：只保留系统管理模块与超级管理员，不包含任何业务示例数据
 
@@ -152,7 +152,7 @@ CREATE TABLE sys_oper_log (
 
 -- ============ 部门（仅根节点，子部门由用户自行维护） ============
 INSERT INTO sys_dept (id, parent_id, ancestors, dept_name, order_num, leader, phone, status, del_flag, create_time, update_time) VALUES
-(1, 0, '0,', '硕果大数据', 1, NULL, NULL, '0', '0', NOW(), NOW());
+(1, 0, '0,', '中建装饰公司', 1, NULL, NULL, '0', '0', NOW(), NOW());
 
 -- ============ 用户（仅内置超级管理员，密码 123456） ============
 INSERT INTO sys_user (id, dept_id, username, nickname, password, email, phone, sex, status, is_admin, remark, del_flag, create_time, update_time) VALUES

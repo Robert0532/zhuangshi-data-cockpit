@@ -1,18 +1,25 @@
-"""初始化 rbac_demo 数据库：建表 + 灌种子数据。可重复执行（先 DROP）。"""
+"""初始化 ZJZS 数据库：建表并写入系统管理员基线。可重复执行（先 DROP 业务表）。"""
 import io
+import os
 import sys
+from pathlib import Path
 
 import pymysql
 
-HOST = "127.0.0.1"
-USER = "root"
-PWD = "123456"
-DB = "rbac_demo"
-SQL_FILE = r"D:\workbuddy\2026-11-11-10-38-09\rbac-skeleton\sql\init.sql"
-OUT = r"D:\workbuddy\2026-11-11-10-38-09\_dbinit.log"
+HOST = os.getenv("DB_HOST", "127.0.0.1")
+PORT = int(os.getenv("DB_PORT", "3306"))
+USER = os.getenv("DB_USERNAME", "root")
+PWD = os.getenv("DB_PASSWORD")
+DB = os.getenv("DB_NAME", "ZJZS")
+SQL_FILE = Path(__file__).with_name("init.sql")
+OUT = Path(__file__).with_name("dbinit.log")
 
 
 def main():
+    if not PWD:
+        print("set DB_PASSWORD before initializing the database", file=sys.stderr)
+        sys.exit(2)
+
     try:
         import bcrypt
     except ImportError:
@@ -27,7 +34,7 @@ def main():
     statements = [s.strip() for s in "\n".join(lines).split(";") if s.strip()]
 
     # 本地首次运行需要先建库（不指定 database 连接）
-    boot = pymysql.connect(host=HOST, user=USER, password=PWD,
+    boot = pymysql.connect(host=HOST, port=PORT, user=USER, password=PWD,
                            charset="utf8mb4", connect_timeout=15, autocommit=True)
     with boot.cursor() as cur:
         cur.execute(
@@ -36,7 +43,7 @@ def main():
         )
     boot.close()
 
-    conn = pymysql.connect(host=HOST, user=USER, password=PWD, database=DB,
+    conn = pymysql.connect(host=HOST, port=PORT, user=USER, password=PWD, database=DB,
                            charset="utf8mb4", connect_timeout=15, autocommit=False)
     ok = 0
     try:
@@ -53,9 +60,9 @@ def main():
         conn.close()
 
     # 校验
-    conn = pymysql.connect(host=HOST, user=USER, password=PWD, database=DB,
+    conn = pymysql.connect(host=HOST, port=PORT, user=USER, password=PWD, database=DB,
                            charset="utf8mb4", connect_timeout=15)
-    report = [f"statements executed: {ok}", f"password hash: {pwd_hash}"]
+    report = [f"database: {DB}", f"statements executed: {ok}"]
     with conn.cursor() as cur:
         for t in ["sys_user", "sys_role", "sys_menu", "sys_dept", "sys_role_menu",
                   "sys_dict_data", "sys_oper_log"]:

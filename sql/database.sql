@@ -1,6 +1,6 @@
 -- MySQL dump 10.13  Distrib 8.0.16, for Win64 (x86_64)
 --
--- Host: 127.0.0.1    Database: rbac_demo
+-- Host: 127.0.0.1    Database: ZJZS
 -- ------------------------------------------------------
 -- Server version	8.0.16
 
@@ -16,12 +16,12 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Current Database: `rbac_demo`
+-- Current Database: `ZJZS`
 --
 
-CREATE DATABASE /*!32312 IF NOT EXISTS*/ `rbac_demo` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `ZJZS` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 
-USE `rbac_demo`;
+USE `ZJZS`;
 
 --
 -- Table structure for table `sys_dept`
@@ -53,7 +53,7 @@ CREATE TABLE `sys_dept` (
 
 LOCK TABLES `sys_dept` WRITE;
 /*!40000 ALTER TABLE `sys_dept` DISABLE KEYS */;
-INSERT INTO `sys_dept` VALUES (1,0,'0,','硕果大数据',1,NULL,NULL,'0','0','2026-11-11 11:54:27','2026-11-11 11:54:27');
+INSERT INTO `sys_dept` VALUES (1,0,'0,','中建装饰公司',1,NULL,NULL,'0','0','2026-11-11 11:54:27','2026-11-11 11:54:27');
 /*!40000 ALTER TABLE `sys_dept` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -337,7 +337,7 @@ INSERT INTO `sys_user_role` VALUES (1,1);
 UNLOCK TABLES;
 
 --
--- Dumping routines for database 'rbac_demo'
+-- Dumping routines for database 'ZJZS'
 --
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 

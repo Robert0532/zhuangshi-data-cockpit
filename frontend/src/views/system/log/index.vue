@@ -126,11 +126,11 @@ onMounted(load)
   gap: 10px;
   font-size: 13px;
   padding: 6px 0;
-  border-bottom: 1px dashed #eef0f4;
+  border-bottom: 1px dashed rgba(137, 183, 229, .18);
 }
 .kv span {
   width: 70px;
-  color: #8b93a1;
+  color: #8ca6c2;
   flex: none;
 }
 .kv b {
@@ -142,9 +142,9 @@ h4 {
   margin: 16px 0 6px;
 }
 pre {
-  background: #f7f9fc;
-  border: 1px solid #eef0f4;
-  border-radius: 6px;
+  background: rgba(4, 17, 33, .5);
+  border: 1px solid rgba(137, 183, 229, .15);
+  border-radius: 9px;
   padding: 10px;
   font-size: 12px;
   line-height: 1.6;
