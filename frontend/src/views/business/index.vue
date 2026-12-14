@@ -1,5 +1,11 @@
 <template>
-  <section>
+  <MarketCockpit v-if="route.meta.moduleTitle === '市场经营' && route.meta.title === '驾驶舱'" />
+  <CommercialCockpit v-else-if="route.meta.moduleTitle === '商务采购' && route.meta.title === '驾驶舱'" />
+  <DesignCockpit v-else-if="route.meta.moduleTitle === '设计管理' && route.meta.title === '驾驶舱'" />
+  <DeliveryCockpit v-else-if="route.meta.moduleTitle === '生产履约' && route.meta.title === '驾驶舱'" />
+  <RegionCockpit v-else-if="route.meta.moduleTitle === '片区管理' && route.meta.title === '驾驶舱'" />
+  <LeaderCockpit v-else-if="route.path === '/leadership'" />
+  <section v-else>
     <div class="module-label">中建装饰公司 · {{ route.meta.moduleTitle }}</div>
     <h1>{{ title }}</h1>
     <p class="intro">{{ isReport ? '集中管理本模块的业务数据填报。' : '汇聚业务数据，呈现经营管理运行情况。' }}</p>
@@ -13,6 +19,12 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import MarketCockpit from './MarketCockpit.vue'
+import CommercialCockpit from './CommercialCockpit.vue'
+import DesignCockpit from './DesignCockpit.vue'
+import DeliveryCockpit from './DeliveryCockpit.vue'
+import RegionCockpit from './RegionCockpit.vue'
+import LeaderCockpit from './LeaderCockpit.vue'
 const route = useRoute()
 const isReport = computed(() => route.meta.title === '数据填报')
 const title = computed(() => route.meta.moduleTitle === route.meta.title

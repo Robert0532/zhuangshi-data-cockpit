@@ -240,3 +240,8 @@ const onCommand = async (cmd) => {
   .main { padding: 19px 13px 30px; }
 }
 </style>
+
+<style>
+html:fullscreen .aside { display: none; }
+html:fullscreen .content-shell { width: 100%; }
+</style>
